@@ -48,6 +48,32 @@ class Appointment extends Model
         return Attribute::make(set: fn ($value) => Carbon::parse($value)->format('H:i:s'));
     }
 
+    // ----- Booking rules -----
+
+    /**
+     * Does this dentist already have an ACTIVE appointment that overlaps
+     * the time from $start to $end on $date?
+     * Two times overlap when: existing.start < new.end AND existing.end > new.start
+     * $ignoreId is used when editing, so the appointment does not clash with itself.
+     */
+    public static function overlaps(int $dentistId, string $date, string $start, string $end, ?int $ignoreId = null): bool
+    {
+        return static::query()
+            ->where('dentist_id', $dentistId)
+            ->where('appointment_date', Carbon::parse($date)->toDateString())
+            ->where('status', '!=', self::STATUS_CANCELLED)
+            ->where('start_time', '<', Carbon::parse($end)->format('H:i:s'))
+            ->where('end_time', '>', Carbon::parse($start)->format('H:i:s'))
+            ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
+            ->exists();
+    }
+
+    /** Only booked (not done / not cancelled) appointments can be edited or cancelled. */
+    public function isBooked(): bool
+    {
+        return $this->status === self::STATUS_BOOKED;
+    }
+
     public function patient(): BelongsTo
     {
         return $this->belongsTo(Patient::class);
