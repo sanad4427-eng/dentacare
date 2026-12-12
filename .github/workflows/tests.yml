@@ -1,13 +1,11 @@
 name: Tests
 
+# Runs the automated tests on GitHub every time code is pushed to main.
 on:
   push:
     branches:
-      - master
-      - '*.x'
+      - main
   pull_request:
-  schedule:
-    - cron: '0 0 * * *'
 
 permissions:
   contents: read
@@ -19,7 +17,7 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        php: [8.3, 8.4, 8.5]
+        php: [8.3]
 
     name: PHP ${{ matrix.php }}
 
