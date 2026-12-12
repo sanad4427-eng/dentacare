@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Carbon;
 
 /**
  * An appointment between a patient and a dentist.
@@ -26,9 +28,24 @@ class Appointment extends Model
         'appointment_date', 'start_time', 'end_time', 'status',
     ];
 
-    protected function casts(): array
+    /*
+     * Always save the date as "2026-12-13" and the times as "10:00:00".
+     * The double-booking rule compares these values exactly, so
+     * "10:00" and "10:00:00" must never be saved as two different values.
+     */
+    protected function appointmentDate(): Attribute
     {
-        return ['appointment_date' => 'date:Y-m-d'];
+        return Attribute::make(set: fn ($value) => Carbon::parse($value)->toDateString());
+    }
+
+    protected function startTime(): Attribute
+    {
+        return Attribute::make(set: fn ($value) => Carbon::parse($value)->format('H:i:s'));
+    }
+
+    protected function endTime(): Attribute
+    {
+        return Attribute::make(set: fn ($value) => Carbon::parse($value)->format('H:i:s'));
     }
 
     public function patient(): BelongsTo
