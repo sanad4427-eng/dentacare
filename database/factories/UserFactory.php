@@ -8,38 +8,46 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /**
+ * Makes fake users for tests and seeders.
+ * Example: User::factory()->dentist()->create();
+ *
  * @extends Factory<User>
  */
 class UserFactory extends Factory
 {
-    /**
-     * The current password being used by the factory.
-     */
     protected static ?string $password;
 
-    /**
-     * Define the model's default state.
-     *
-     * @return array<string, mixed>
-     */
     public function definition(): array
     {
         return [
             'name' => fake()->name(),
-            'email' => fake()->unique()->safeEmail(),
-            'email_verified_at' => now(),
+            'username' => fake()->unique()->userName(),
             'password' => static::$password ??= Hash::make('password'),
+            'phone' => '09'.fake()->numerify('########'),
+            'role' => User::ROLE_RECEPTIONIST,
+            'specialty' => null,
+            'is_active' => true,
             'remember_token' => Str::random(10),
         ];
     }
 
-    /**
-     * Indicate that the model's email address should be unverified.
-     */
-    public function unverified(): static
+    public function admin(): static
     {
-        return $this->state(fn (array $attributes) => [
-            'email_verified_at' => null,
-        ]);
+        return $this->state(fn () => ['role' => User::ROLE_ADMIN]);
+    }
+
+    public function dentist(): static
+    {
+        return $this->state(fn () => ['role' => User::ROLE_DENTIST, 'specialty' => 'General Dentistry']);
+    }
+
+    public function receptionist(): static
+    {
+        return $this->state(fn () => ['role' => User::ROLE_RECEPTIONIST]);
+    }
+
+    public function inactive(): static
+    {
+        return $this->state(fn () => ['is_active' => false]);
     }
 }
