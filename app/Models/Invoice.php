@@ -50,6 +50,27 @@ class Invoice extends Model
         return round((float) $this->total_amount - $this->paid_amount, 2);
     }
 
+    /**
+     * The invoice that new treatments of this patient are added to:
+     * the latest invoice that is not fully paid. If there is none, a new one is made.
+     */
+    public static function openFor(int $patientId): self
+    {
+        return static::where('patient_id', $patientId)
+            ->where('status', '!=', 'paid')
+            ->latest('id')
+            ->first()
+            ?? static::create(['patient_id' => $patientId, 'total_amount' => 0, 'status' => 'unpaid']);
+    }
+
+    /** total_amount = the sum of the prices of the treatments on this invoice. */
+    public function recalculate(): void
+    {
+        $this->total_amount = $this->toothRecords()->sum('price');
+        $this->save();
+        $this->refreshStatus();
+    }
+
     /** Recalculate the status (unpaid / partial / paid) from the payments. */
     public function refreshStatus(): void
     {
@@ -57,6 +78,7 @@ class Invoice extends Model
 
         $this->status = match (true) {
             $paid <= 0 => 'unpaid',
+            (float) $this->total_amount <= 0 => 'unpaid',
             $paid < (float) $this->total_amount => 'partial',
             default => 'paid',
         };

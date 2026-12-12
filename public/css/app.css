@@ -46,3 +46,17 @@ nav.pagination { margin-top:16px; }
 .pagination .active .page-link { background:var(--blue); color:#fff; border-color:var(--blue); }
 .pagination .disabled .page-link { color:var(--gray); }
 nav .small.text-muted { display:none; }
+
+/* ----- Dental chart ----- */
+.tooth-chart { margin-bottom: 16px; }
+.tooth-row { display: flex; gap: 4px; margin-bottom: 4px; flex-wrap: wrap; }
+.tooth {
+    width: 34px; height: 34px; line-height: 34px; text-align: center;
+    border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px; background: #fff;
+}
+.tooth.treated { background: #0ea5e9; color: #fff; border-color: #0284c7; }
+.tooth-gap { width: 14px; }
+
+/* ----- Treatment plans ----- */
+.plan { border-top: 1px solid #e2e8f0; padding-top: 12px; margin-top: 12px; }
+.plan:first-of-type { border-top: 0; margin-top: 0; padding-top: 0; }

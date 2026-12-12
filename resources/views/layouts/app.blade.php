@@ -23,6 +23,9 @@
                 @if (Route::has('appointments.index'))
                     <a href="{{ route('appointments.index') }}" class="{{ request()->routeIs('appointments.*') ? 'active' : '' }}">Appointments</a>
                 @endif
+                @if (Route::has('invoices.index'))
+                    <a href="{{ route('invoices.index') }}" class="{{ request()->routeIs('invoices.*') ? 'active' : '' }}">Invoices</a>
+                @endif
             @endif
 
             @if (auth()->user()->isDentist() && Route::has('appointments.index'))

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Patient;
+use App\Models\Service;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -59,7 +60,29 @@ class PatientController extends Controller
             ->orderByDesc('start_time')
             ->get();
 
-        return view('patients.show', compact('patient', 'appointments'));
+        // Dental chart: every treatment, newest first.
+        $toothRecords = $patient->toothRecords()
+            ->with(['service', 'dentist'])
+            ->orderByDesc('treated_at')
+            ->orderByDesc('id')
+            ->get();
+
+        // Teeth that already have a treatment, to colour them on the chart.
+        $treatedTeeth = $toothRecords->pluck('tooth_number')->filter()->unique()->all();
+
+        $plans = $patient->treatmentPlans()->with(['dentist', 'sessions'])->latest('id')->get();
+
+        $invoices = $patient->invoices()
+            ->withSum('payments', 'amount')
+            ->where('total_amount', '>', 0)
+            ->latest('id')
+            ->get();
+
+        $services = Service::where('is_active', true)->orderBy('name')->get();
+
+        return view('patients.show', compact(
+            'patient', 'appointments', 'toothRecords', 'treatedTeeth', 'plans', 'invoices', 'services'
+        ));
     }
 
     /** GET /patients/{patient}/edit */

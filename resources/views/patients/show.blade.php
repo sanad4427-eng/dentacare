@@ -54,4 +54,8 @@
         </tbody>
     </table>
 </div>
+
+@include('patients._dental_chart')
+@include('patients._treatment_plans')
+@include('patients._invoices')
 @endsection

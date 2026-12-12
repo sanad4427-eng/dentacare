@@ -22,6 +22,23 @@ class ToothRecord extends Model
         return ['price' => 'decimal:2', 'treated_at' => 'date'];
     }
 
+    /**
+     * Tooth numbers in the FDI system used by dentists:
+     * first digit = quarter of the mouth (1–4), second digit = tooth (1–8).
+     * Upper right 18…11, upper left 21…28, lower left 31…38, lower right 48…41.
+     */
+    public static function validToothNumbers(): array
+    {
+        $numbers = [];
+        foreach ([1, 2, 3, 4] as $quarter) {
+            foreach (range(1, 8) as $tooth) {
+                $numbers[] = $quarter * 10 + $tooth;
+            }
+        }
+
+        return $numbers;
+    }
+
     public function patient(): BelongsTo
     {
         return $this->belongsTo(Patient::class);

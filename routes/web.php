@@ -6,7 +6,10 @@ use App\Http\Controllers\Admin\WorkingHourController;
 use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\PatientController;
+use App\Http\Controllers\ToothRecordController;
+use App\Http\Controllers\TreatmentPlanController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -39,6 +42,23 @@ Route::middleware('auth')->group(function () {
 
         Route::resource('appointments', AppointmentController::class)->only(['create', 'store', 'edit', 'update']);
         Route::patch('appointments/{appointment}/cancel', [AppointmentController::class, 'cancel'])->name('appointments.cancel');
+
+        // Invoices and payments
+        Route::get('invoices', [InvoiceController::class, 'index'])->name('invoices.index');
+        Route::get('invoices/{invoice}', [InvoiceController::class, 'show'])->name('invoices.show');
+        Route::post('invoices/{invoice}/payments', [InvoiceController::class, 'addPayment'])->name('invoices.payments.store');
+    });
+
+    // ----- Dentist only: dental chart and treatment plans -----
+    Route::middleware('role:dentist')->group(function () {
+        Route::post('patients/{patient}/tooth-records', [ToothRecordController::class, 'store'])->name('tooth-records.store');
+        Route::delete('tooth-records/{toothRecord}', [ToothRecordController::class, 'destroy'])->name('tooth-records.destroy');
+
+        Route::post('patients/{patient}/treatment-plans', [TreatmentPlanController::class, 'store'])->name('treatment-plans.store');
+        Route::patch('treatment-plans/{plan}', [TreatmentPlanController::class, 'update'])->name('treatment-plans.update');
+        Route::delete('treatment-plans/{plan}', [TreatmentPlanController::class, 'destroy'])->name('treatment-plans.destroy');
+        Route::post('treatment-plans/{plan}/sessions', [TreatmentPlanController::class, 'addSession'])->name('treatment-sessions.store');
+        Route::patch('treatment-sessions/{session}/done', [TreatmentPlanController::class, 'sessionDone'])->name('treatment-sessions.done');
     });
 
     // ----- All roles (dentists see only their own appointments) -----
