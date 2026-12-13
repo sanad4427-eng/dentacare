@@ -2,7 +2,7 @@
   "name": "DentaCare",
   "image": "mcr.microsoft.com/devcontainers/php:8.3",
   "postCreateCommand": "bash .devcontainer/setup.sh",
-  "postStartCommand": "bash .devcontainer/start.sh",
+  "postAttachCommand": "bash .devcontainer/start.sh",
   "forwardPorts": [8000],
   "portsAttributes": {
     "8000": {
