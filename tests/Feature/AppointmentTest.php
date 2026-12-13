@@ -145,4 +145,9 @@ class AppointmentTest extends TestCase
         $this->actingAs($this->receptionist)->get("/appointments/{$appointment->id}/edit")->assertOk();
         $this->actingAs($this->receptionist)->get('/appointments?date=all')->assertOk();
     }
+
+    public function test_wrong_date_in_the_list_address_shows_today(): void
+    {
+        $this->actingAs($this->receptionist)->get(route('appointments.index', ['date' => 'not-a-date']))->assertOk();
+    }
 }

@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -31,18 +33,32 @@ class LoginController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        // 2) Auth::attempt() finds the user by username, compares the hashed
+        // 2) Stop guessing: after 5 wrong tries for the same username from the
+        //    same computer, wait one minute.
+        $key = Str::lower($credentials['username']).'|'.$request->ip();
+
+        if (RateLimiter::tooManyAttempts($key, 5)) {
+            throw ValidationException::withMessages([
+                'username' => 'Too many wrong tries. Please wait '.RateLimiter::availableIn($key).' seconds.',
+            ]);
+        }
+
+        // 3) Auth::attempt() finds the user by username, compares the hashed
         //    password, and logs the user in. We also require is_active = true,
         //    so a disabled account cannot log in.
         $credentials['is_active'] = true;
 
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
+            RateLimiter::hit($key, 60);
+
             throw ValidationException::withMessages([
                 'username' => 'Wrong username or password, or the account is disabled.',
             ]);
         }
 
-        // 3) New session id after login (protects against session fixation).
+        RateLimiter::clear($key);
+
+        // 4) New session id after login (protects against session fixation).
         $request->session()->regenerate();
 
         return redirect()->intended(route('dashboard'));

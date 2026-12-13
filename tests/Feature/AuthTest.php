@@ -67,4 +67,19 @@ class AuthTest extends TestCase
             $this->actingAs($user)->get('/dashboard')->assertOk()->assertSee($user->name);
         }
     }
+
+    public function test_too_many_wrong_passwords_wait_a_minute(): void
+    {
+        $user = User::factory()->create(['username' => 'salma']);
+
+        foreach (range(1, 5) as $try) {
+            $this->post('/login', ['username' => 'salma', 'password' => 'wrong'])->assertSessionHasErrors('username');
+        }
+
+        // Even the right password is refused until the minute passes.
+        $this->post('/login', ['username' => 'salma', 'password' => 'password'])
+            ->assertSessionHasErrors('username');
+        $this->assertStringContainsString('Too many wrong tries', session('errors')->first('username'));
+        $this->assertGuest();
+    }
 }

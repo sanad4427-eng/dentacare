@@ -35,6 +35,11 @@ class AppointmentController extends Controller
         $user = $request->user();
         $date = $request->query('date', now()->toDateString());
 
+        // A wrong date in the address (e.g. ?date=abc) falls back to today.
+        if ($date !== 'all' && strtotime((string) $date) === false) {
+            $date = now()->toDateString();
+        }
+
         $appointments = Appointment::query()
             ->with(['patient', 'dentist', 'service'])
             ->when($date !== 'all', fn ($q) => $q->where('appointment_date', Carbon::parse($date)->toDateString()))
