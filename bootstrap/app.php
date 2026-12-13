@@ -12,6 +12,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Trust the forwarding proxy (e.g. GitHub Codespaces) so https links work.
+        $middleware->trustProxies(at: '*');
+
         // Short name "role" for our role-check middleware.
         $middleware->alias([
             'role' => \App\Http\Middleware\EnsureUserHasRole::class,
