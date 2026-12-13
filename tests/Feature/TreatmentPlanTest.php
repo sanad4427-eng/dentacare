@@ -110,4 +110,18 @@ class TreatmentPlanTest extends TestCase
 
         $this->assertSame('cancelled', $plan->fresh()->status);
     }
+
+    public function test_cancelled_plan_cannot_get_new_or_finished_sessions(): void
+    {
+        $plan = $this->makePlan();
+        $this->addSession($plan);
+        $session = $plan->sessions()->first();
+        $plan->update(['status' => 'cancelled']);
+
+        $this->addSession($plan)->assertSessionHas('error');
+        $this->actingAs($this->dentist)->patch(route('treatment-sessions.done', $session))->assertSessionHas('error');
+
+        $this->assertSame(1, $plan->sessions()->count());
+        $this->assertSame('planned', $session->fresh()->status);
+    }
 }

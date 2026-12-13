@@ -57,6 +57,10 @@ class TreatmentPlanController extends Controller
     {
         $this->authorizeOwner($request, $plan);
 
+        if ($plan->status !== 'active') {
+            return back()->with('error', 'Sessions can only be added to an active plan.');
+        }
+
         $data = $request->validate([
             'procedure' => ['required', 'string', 'max:150'],
             'tooth_number' => ['nullable', 'integer', Rule::in(ToothRecord::validToothNumbers())],
@@ -76,6 +80,10 @@ class TreatmentPlanController extends Controller
     public function sessionDone(Request $request, TreatmentSession $session): RedirectResponse
     {
         $this->authorizeOwner($request, $session->plan);
+
+        if ($session->plan->status !== 'active') {
+            return back()->with('error', 'This plan is not active.');
+        }
 
         $session->update(['status' => 'done', 'done_at' => now()->toDateString()]);
 
