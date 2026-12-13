@@ -42,7 +42,9 @@ class DashboardController extends Controller
                 "Today's appointments" => Appointment::whereDate('appointment_date', $today)
                     ->where('status', Appointment::STATUS_BOOKED)->count(),
                 'Reminders to call' => Reminder::where('status', 'pending')
-                    ->whereDate('remind_date', '<=', $today)->count(),
+                    ->whereDate('remind_date', '<=', $today)
+                    ->whereHas('appointment', fn ($q) => $q->where('status', Appointment::STATUS_BOOKED))
+                    ->count(),
                 'Patients' => Patient::count(),
             ];
         }

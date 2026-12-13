@@ -13,6 +13,15 @@
         <a href="{{ route('dashboard') }}" class="brand">🦷 DentaCare</a>
 
         {{-- The menu shows only the links this role may open. --}}
+        @php
+            // Number shown next to "Reminders": patients to call today (or earlier).
+            $dueReminders = auth()->user()->hasRole('admin', 'receptionist')
+                ? \App\Models\Reminder::where('status', 'pending')
+                    ->whereDate('remind_date', '<=', now()->toDateString())
+                    ->whereHas('appointment', fn ($q) => $q->where('status', 'booked'))
+                    ->count()
+                : 0;
+        @endphp
         <nav>
             <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">Dashboard</a>
 
@@ -25,6 +34,11 @@
                 @endif
                 @if (Route::has('invoices.index'))
                     <a href="{{ route('invoices.index') }}" class="{{ request()->routeIs('invoices.*') ? 'active' : '' }}">Invoices</a>
+                @endif
+                @if (Route::has('reminders.index'))
+                    <a href="{{ route('reminders.index') }}" class="{{ request()->routeIs('reminders.*') ? 'active' : '' }}">Reminders
+                        @if ($dueReminders > 0)<span class="badge red">{{ $dueReminders }}</span>@endif
+                    </a>
                 @endif
             @endif
 
@@ -39,6 +53,9 @@
                 @endif
                 @if (Route::has('admin.working-hours.index'))
                     <a href="{{ route('admin.working-hours.index') }}" class="{{ request()->routeIs('admin.working-hours.*') ? 'active' : '' }}">Working hours</a>
+                @endif
+                @if (Route::has('admin.reports.index'))
+                    <a href="{{ route('admin.reports.index') }}" class="{{ request()->routeIs('admin.reports.*') ? 'active' : '' }}">Reports</a>
                 @endif
             @endif
         </nav>

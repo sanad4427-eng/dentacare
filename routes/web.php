@@ -8,6 +8,8 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\PatientController;
+use App\Http\Controllers\ReminderController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ToothRecordController;
 use App\Http\Controllers\TreatmentPlanController;
 use Illuminate\Support\Facades\Route;
@@ -47,6 +49,10 @@ Route::middleware('auth')->group(function () {
         Route::get('invoices', [InvoiceController::class, 'index'])->name('invoices.index');
         Route::get('invoices/{invoice}', [InvoiceController::class, 'show'])->name('invoices.show');
         Route::post('invoices/{invoice}/payments', [InvoiceController::class, 'addPayment'])->name('invoices.payments.store');
+
+        // Reminders to call patients the day before their appointment
+        Route::get('reminders', [ReminderController::class, 'index'])->name('reminders.index');
+        Route::patch('reminders/{reminder}/done', [ReminderController::class, 'done'])->name('reminders.done');
     });
 
     // ----- Dentist only: dental chart and treatment plans -----
@@ -78,5 +84,7 @@ Route::middleware('auth')->group(function () {
         Route::get('working-hours', [WorkingHourController::class, 'index'])->name('working-hours.index');
         Route::post('working-hours', [WorkingHourController::class, 'store'])->name('working-hours.store');
         Route::delete('working-hours/{workingHour}', [WorkingHourController::class, 'destroy'])->name('working-hours.destroy');
+
+        Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
     });
 });
